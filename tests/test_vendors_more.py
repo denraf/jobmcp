@@ -1278,3 +1278,188 @@ def test_pageup(monkeypatch):
     )
     [j] = VENDORS["pageup"].fetch("994/cw")
     assert j.location == "South Campus" and j.description == "Teach welding"
+
+
+def _google_page(pid, title, company="Google"):
+    rec = [None] * 20
+    rec[0], rec[1], rec[7] = pid, title, company
+    rec[3] = [None, "<ul><li>Build things</li></ul>"]
+    rec[4] = [None, "<h3>Minimum qualifications:</h3><ul><li>BS</li></ul>"]
+    rec[9] = [
+        ["Zurich, Switzerland", ["Zurich"], "Zurich"],
+        ["Zurich, Switzerland"],
+    ]
+    rec[10] = [None, "<p>About the team</p>"]
+    rec[12] = [1796393234, 0]
+    blob = (
+        "AF_initDataCallback({key: 'ds:0', hash: '1', data:"
+        + json.dumps([rec]).replace("=", "\\u003d")
+        + ", sideChannel: {}});</script>"
+    )
+    return html("<html><script>" + blob + "</html>")
+
+
+def test_google_reads_the_sitemap_and_each_posting_page(monkeypatch):
+    sitemap = (
+        "<urlset>"
+        "<url><loc>https://careers.google.com/jobs/results/111-swe-intern/</loc></url>"
+        "<url><loc>https://careers.google.com/jobs/results/222-new-role/</loc></url>"
+        "<url><loc>https://careers.google.com/jobs/results/111-swe-intern/</loc></url>"
+        "</urlset>"
+    )
+    seen = []
+    real = routes(
+        monkeypatch,
+        [
+            ("sitemap.xml", html(sitemap)),
+            ("results/111-", _google_page("111", "Software Engineer, Intern")),
+            ("results/222-", _google_page("999", "Some other posting")),
+        ],
+    )
+    del real
+    get = http.get
+
+    def spy(url, **kw):
+        seen.append((url, kw.get("gate")))
+        return get(url, **kw)
+
+    monkeypatch.setattr(http, "get", spy)
+    from jobmcp.vendors.google import GATE
+
+    jobs = VENDORS["google"].fetch("google")
+    # one posting read; the other page is not that posting, so it waits
+    assert len(jobs) == 1
+    [j] = jobs
+    assert j.url == (
+        "https://www.google.com/about/careers/applications/jobs/results/"
+        "111-swe-intern"
+    )
+    assert j.title == "Software Engineer, Intern" and j.company == "Google"
+    assert j.location == "Zurich, Switzerland"
+    assert j.posted_at.startswith("2026-12-0")
+    assert "About the job" in j.description and "Build things" in j.description
+    assert "Minimum qualifications:" in j.description
+    assert all(g is GATE for _, g in seen) and len(seen) == 3  # list + 2 pages
+
+
+def test_google_keeps_what_it_has_read_and_never_stores_slug_titles(
+    monkeypatch,
+):
+    from jobmcp.models import Job
+
+    url = (
+        "https://www.google.com/about/careers/applications/jobs/results/"
+        "111-swe-intern"
+    )
+    old = Job(
+        "google", "google", "Real Title", "Waymo", "Zurich", url, "", "Text"
+    )
+    sitemap = "<urlset><url><loc>https://careers.google.com/jobs/results/111-swe-intern/</loc></url></urlset>"
+    routes(monkeypatch, [("sitemap.xml", html(sitemap))])
+    [j] = VENDORS["google"].fetch("google", previous={url: old})
+    assert (j.title, j.company, j.description) == (
+        "Real Title",
+        "Waymo",
+        "Text",
+    )
+    routes(monkeypatch, [("sitemap.xml", html("<urlset></urlset>"))])
+    from jobmcp.vendors.base import SoftBlocked
+
+    with pytest.raises(SoftBlocked):
+        VENDORS["google"].fetch("google", previous={url: old})
+
+
+def test_google_urls_and_board_name():
+    assert classify("https://careers.google.com/jobs/results/1-x/") == (
+        "google",
+        "google",
+    )
+    assert classify(
+        "https://www.google.com/about/careers/applications/jobs/results/1-x"
+    ) == ("google", "google")
+    assert classify("https://www.google.com/search?q=jobs") is None
+    assert VENDORS["google"].normalize_board("Google") == "google"
+    with pytest.raises(ValueError):
+        VENDORS["google"].normalize_board("waymo")
+
+
+def _meta_page(title):
+    return html(
+        ld(
+            title=title,
+            description="<p>Build the future.</p>",
+            responsibilities="Ship things&nbsp;Review code",
+            qualifications="BS in CS&nbsp;5 years of experience",
+            hiringOrganization={"@type": "Organization", "name": "Meta"},
+            datePosted="2026-11-10T07:20:25-08:00",
+            jobLocation=[
+                {"@type": "Place", "name": "London, UK"},
+                {"@type": "Place", "name": "Menlo Park, CA"},
+            ],
+        )
+    )
+
+
+def test_meta_reads_the_sitemap_and_each_posting_page(monkeypatch):
+    base = "https://www.metacareers.com/profile/job_details"
+    sitemap = (
+        f"<urlset><url><loc>{base}/111111111/</loc></url>"
+        f"<url><loc>{base}/222222222/</loc></url>"
+        f"<url><loc>{base}/111111111/</loc></url></urlset>"
+    )
+    routes(
+        monkeypatch,
+        [
+            ("sitemap.xml", html(sitemap)),
+            ("job_details/111111111", _meta_page("Product Manager")),
+            ("job_details/222222222", html("<html>nothing</html>")),
+        ],
+    )
+    get, seen = http.get, []
+
+    def spy(url, **kw):
+        seen.append(kw.get("gate"))
+        return get(url, **kw)
+
+    monkeypatch.setattr(http, "get", spy)
+    from jobmcp.vendors.meta import GATE
+
+    jobs = VENDORS["meta"].fetch("meta")
+    assert len(jobs) == 1  # the page with no posting data waits for next run
+    [j] = jobs
+    assert j.url == f"{base}/111111111/" and j.title == "Product Manager"
+    assert j.company == "Meta" and j.location == "London, UK / Menlo Park, CA"
+    assert j.posted_at.startswith("2026-11-10")
+    assert "Build the future." in j.description
+    assert "Responsibilities\n- Ship things\n- Review code" in j.description
+    assert (
+        "Qualifications\n- BS in CS\n- 5 years of experience" in j.description
+    )
+    assert len(seen) == 3 and all(g is GATE for g in seen)
+
+
+def test_meta_keeps_what_it_has_read_and_refuses_an_empty_sitemap(monkeypatch):
+    from jobmcp.models import Job
+    from jobmcp.vendors.base import SoftBlocked
+
+    url = "https://www.metacareers.com/profile/job_details/111111111/"
+    old = Job("meta", "meta", "Real Title", "Meta", "London", url, "", "Text")
+    sitemap = f"<urlset><url><loc>{url}</loc></url></urlset>"
+    routes(monkeypatch, [("sitemap.xml", html(sitemap))])
+    [j] = VENDORS["meta"].fetch("meta", previous={url: old})
+    assert (j.title, j.description) == ("Real Title", "Text")
+    routes(monkeypatch, [("sitemap.xml", html("<urlset></urlset>"))])
+    with pytest.raises(SoftBlocked):
+        VENDORS["meta"].fetch("meta", previous={url: old})
+
+
+def test_meta_urls_and_board_name():
+    for u in (
+        "https://www.metacareers.com/profile/job_details/2379936819077487/",
+        "https://www.metacareers.com/jobs/2379936819077487",
+    ):
+        assert classify(u) == ("meta", "meta")
+    assert classify("https://www.metacareers.com/jobs") is None
+    assert VENDORS["meta"].normalize_board("Meta") == "meta"
+    with pytest.raises(ValueError):
+        VENDORS["meta"].normalize_board("facebook")

@@ -504,3 +504,80 @@ def test_one_crashing_board_does_not_end_the_whole_run(monkeypatch):
         False,
         True,
     ]
+
+
+def test_a_duplicate_uid_at_insert_time_skips_that_posting_only():
+    """Another thread can store a posting between our check and our insert.
+    The rest of the board must still be stored."""
+    from sqlalchemy import func
+
+    from jobmcp.services import sync
+
+    a, b = mk_board("workable", "a"), mk_board("workable", "b")
+    assert sync.sync_board(a, lambda v, s: [fj("Dup", board="a")])["ok"]
+    now = utcnow()
+
+    def row(title, board_id):
+        f = fj(title, board="a")
+        return Job(
+            uid=f.uid,
+            board_id=board_id,
+            vendor="workable",
+            title=title,
+            company="Acme",
+            location="Remote",
+            url=f.url,
+            sort_at=now,
+            first_seen=now,
+            last_seen=now,
+        )
+
+    with db.session() as s:
+        board = s.get(Board, b)
+        skipped = sync._insert(
+            s, board, [row("Dup", b), row("Fresh", b), row("Fresh 2", b)]
+        )
+        assert skipped == 1
+    with db.session() as s:
+        assert s.scalar(select(func.count()).select_from(Job)) == 3
+
+
+def test_a_crashed_board_is_recorded_and_backed_off(monkeypatch):
+    from jobmcp.services import sync
+
+    a = mk_board("greenhouse", "a")
+
+    def boom(i, fetcher=None):
+        raise RuntimeError("disk on fire")
+
+    monkeypatch.setattr(sync, "sync_board", boom)
+    [r] = sync.sync_many([a], 1)
+    assert not r["ok"]
+    with db.session() as s:
+        b = s.get(Board, a)
+        assert b.consecutive_failures == 1
+        assert "disk on fire" in b.last_error
+        assert b.next_sync_at > utcnow()
+
+
+def test_sync_all_carries_on_when_a_whole_batch_fails(monkeypatch):
+    from jobmcp.services import sync
+
+    mk_board("greenhouse", "a"), mk_board("greenhouse", "b")
+    calls = []
+
+    def boom(ids, workers, fetcher=None, **kw):
+        calls.append(list(ids))
+        raise RuntimeError("batch down")
+
+    class Ctx:
+        state = {"total": 2}
+
+        def progress(self, **kw):
+            self.state.update(kw)
+
+    monkeypatch.setattr(sync, "sync_many", boom)
+    ctx = Ctx()
+    out = sync.run_all_task({}, ctx, workers=1)
+    assert out["failed"] == 2 and out["ok"] == 0
+    assert ctx.state["done"] == 2 and calls

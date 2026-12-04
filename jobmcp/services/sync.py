@@ -18,6 +18,7 @@ from typing import Callable
 
 import requests
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
 
 from .. import classify, config, db, salary
@@ -265,6 +266,43 @@ FLUSH_EVERY = (
 )
 
 
+def _insert(s, b: Board, rows: list[Job]) -> int:
+    """Insert new postings; returns how many could not be stored. Another
+    thread can store the same posting (uid is unique across all boards)
+    between our check and our insert. That one posting is skipped and logged;
+    it must never fail the board, let alone the run."""
+    if not rows:
+        return 0
+    try:
+        with s.begin_nested():
+            s.add_all(rows)
+            s.flush()
+        return 0
+    except IntegrityError:
+        log.info(
+            "duplicate posting while storing %s/%s; storing one by one",
+            b.vendor,
+            b.board,
+        )
+    skipped = 0
+    for r in rows:
+        try:
+            with s.begin_nested():
+                s.add(r)
+                s.flush()
+        except IntegrityError:
+            skipped += 1
+            log.warning(
+                "skipped posting %s of %s/%s: already stored (duplicate uid)",
+                r.uid,
+                b.vendor,
+                b.board,
+            )
+            if r in s:
+                s.expunge(r)
+    return skipped
+
+
 def _apply_jobs(
     s, b: Board, fetched: list[Fetched], now: datetime
 ) -> tuple[int, int, int]:
@@ -299,6 +337,7 @@ def _apply_jobs(
                     select(Job.uid).where(Job.uid.in_([r.uid for r in fresh]))
                 )
             )
+            rows = []
             for r in fresh:
                 if r.uid in taken:
                     new -= 1
@@ -310,9 +349,11 @@ def _apply_jobs(
                         b.board,
                     )
                 else:
-                    s.add(r)
-                    pending.append(r)
+                    rows.append(r)
             fresh.clear()
+            s.flush()  # the updates of rows we already have, before inserts
+            new -= _insert(s, b, rows)
+            pending.extend(r for r in rows if r in s)
         s.flush()
         for row in pending:
             s.expunge(row)
@@ -373,6 +414,48 @@ def _apply_jobs(
     return len(by_uid), new, closed
 
 
+def _record_crash(board_id: int, e: Exception) -> None:
+    """A board whose result could not be stored is marked failed and backed
+    off like any other failure, so it is neither lost nor retried in a loop."""
+    try:
+        with db.session() as s:
+            b = s.get(Board, board_id)
+            if b:
+                now = utcnow()
+                b.last_sync_at, b.consecutive_failures = (
+                    now,
+                    b.consecutive_failures + 1,
+                )
+                b.last_error = f"{type(e).__name__}: {e}"[:500]
+                backoff = min(
+                    interval_for(b) * 2 ** min(b.consecutive_failures, 8),
+                    config.MAX_BACKOFF_MIN,
+                )
+                b.next_sync_at = now + timedelta(minutes=max(backoff, 15))
+    except Exception:
+        log.exception("could not record the failure of board %s", board_id)
+
+
+def _sync_batch(ids, workers, fetcher) -> list[dict]:
+    """sync_many for the long-running loops: whatever goes wrong with this
+    batch is logged and the loop carries on with the next one."""
+    try:
+        return sync_many(ids, workers, fetcher)
+    except Exception:
+        log.exception("sync of a batch of %d boards failed", len(ids))
+        return [
+            {
+                "board_id": i,
+                "ok": False,
+                "error": "batch failed",
+                "jobs": 0,
+                "new": 0,
+                "closed": 0,
+            }
+            for i in ids
+        ]
+
+
 def sync_many(
     ids,
     workers: int = config.SYNC_WORKERS,
@@ -401,6 +484,7 @@ def sync_many(
             # One board that cannot be stored must not end the run for the
             # thousands of others waiting behind it.
             log.exception("sync of board %s crashed", i)
+            _record_crash(i, e)
             return {
                 "board_id": i,
                 "ok": False,
@@ -475,7 +559,7 @@ def run_due(
         if not ids:
             return results
         done.update(ids)
-        results += sync_many(ids, workers, fetcher)
+        results += _sync_batch(ids, workers, fetcher)
         if not until_empty:
             return results
 
@@ -540,7 +624,7 @@ def run_all_task(
         if not ids:
             break
         done.update(ids)
-        res = sync_many(ids, workers, fetcher)
+        res = _sync_batch(ids, workers, fetcher)
         state["ok"] += sum(r["ok"] for r in res)
         state["failed"] += sum(not r["ok"] for r in res)
         state["jobs"] += sum(r["jobs"] or 0 for r in res)

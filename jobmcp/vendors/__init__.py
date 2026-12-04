@@ -39,6 +39,8 @@ from .ycombinator import YCombinator
 from .ukg import UKG, UltiPro
 from .breezy import Breezy
 from .gem import Gem
+from .google import Google
+from .meta import Meta
 from .greenhouse import Greenhouse
 from .icims import ICIMS
 from .jobvite import Jobvite
@@ -70,6 +72,8 @@ VENDORS: dict[str, Vendor] = {
         ICIMS(),
         Paylocity(),
         Gem(),
+        Google(),
+        Meta(),
         Jobvite(),
         Pinpoint(),
         Rippling(),

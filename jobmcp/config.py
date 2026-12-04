@@ -48,6 +48,12 @@ WORKDAY_MIN_INTERVAL = float(os.environ.get("JOBMCP_WORKDAY_INTERVAL", "0.7"))
 # Seconds between requests to ycombinator.com (the list page and every
 # posting page share it): it answers 429 to anything faster from one address.
 YC_MIN_INTERVAL = float(os.environ.get("JOBMCP_YC_INTERVAL", "2.0"))
+# Seconds between requests to google.com/about/careers (the sitemap and every
+# posting page share it).
+GOOGLE_MIN_INTERVAL = float(os.environ.get("JOBMCP_GOOGLE_INTERVAL", "1.0"))
+# Seconds between requests to metacareers.com (the sitemap and every posting
+# page share it).
+META_MIN_INTERVAL = float(os.environ.get("JOBMCP_META_INTERVAL", "1.5"))
 SYNC_WORKERS = int(os.environ.get("JOBMCP_SYNC_WORKERS", "16"))
 # Start syncing newly discovered boards as soon as a Common Crawl refresh
 # finishes, instead of at the next hourly run.
