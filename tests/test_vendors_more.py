@@ -1463,3 +1463,79 @@ def test_meta_urls_and_board_name():
     assert VENDORS["meta"].normalize_board("Meta") == "meta"
     with pytest.raises(ValueError):
         VENDORS["meta"].normalize_board("facebook")
+
+
+def _netflix_list(ids, count):
+    return json.dumps(
+        {
+            "count": count,
+            "positions": [
+                {
+                    "id": i,
+                    "name": f"Role {i}",
+                    "posting_name": f"Role {i}",
+                    "locations": ["Los Gatos,California,United States"],
+                    "work_location_option": "remote"
+                    if i == 790000001
+                    else "onsite",
+                    "t_create": 1721692800,
+                }
+                for i in ids
+            ],
+        }
+    )
+
+
+def test_netflix_lists_ten_at_a_time_and_reads_each_posting(monkeypatch):
+    calls = []
+
+    def get(url, **kw):
+        calls.append((url, kw.get("params"), kw.get("gate")))
+        params = kw.get("params") or {}
+        if url.endswith("/api/apply/v2/jobs"):
+            start = params["start"]
+            ids = range(790000001, 790000013)[start : start + 10]
+            return FakeResp(
+                content=_netflix_list(ids, 12).encode(),
+                data=json.loads(_netflix_list(ids, 12)),
+            )
+        return FakeResp(
+            content=b"{}", data={"job_description": "<p>Make TV.</p>"}
+        )
+
+    monkeypatch.setattr(http, "get", get)
+    from jobmcp.vendors.netflix import GATE
+
+    jobs = VENDORS["netflix"].fetch("netflix")
+    assert len(jobs) == 12
+    j = jobs[0]
+    assert j.url == "https://explore.jobs.netflix.net/careers/job/790000001"
+    assert j.location == "Remote Los Gatos, California, United States"
+    assert j.posted_at.startswith("2024-07-23") and j.company == "Netflix"
+    assert j.description == "Make TV."
+    assert jobs[1].location == "Los Gatos, California, United States"
+    assert all(g is GATE for _, _, g in calls)
+    assert [p["start"] for u, p, _ in calls if u.endswith("/jobs")] == [0, 10]
+
+
+def test_netflix_refuses_an_empty_answer_and_names_its_urls(monkeypatch):
+    from jobmcp.vendors.base import SoftBlocked
+
+    monkeypatch.setattr(
+        http,
+        "get",
+        lambda url, **kw: FakeResp(
+            content=b"{}", data={"count": 0, "positions": []}
+        ),
+    )
+    with pytest.raises(SoftBlocked):
+        VENDORS["netflix"].fetch("netflix")
+    for u in (
+        "https://explore.jobs.netflix.net/careers/job/790298014263?x=1",
+        "https://jobs.netflix.com/jobs/790298014263",
+    ):
+        assert classify(u) == ("netflix", "netflix")
+    assert classify("https://explore.jobs.netflix.net/careers") is None
+    assert VENDORS["netflix"].normalize_board("Netflix") == "netflix"
+    with pytest.raises(ValueError):
+        VENDORS["netflix"].normalize_board("hulu")

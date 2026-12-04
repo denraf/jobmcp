@@ -41,6 +41,7 @@ from .breezy import Breezy
 from .gem import Gem
 from .google import Google
 from .meta import Meta
+from .netflix import Netflix
 from .greenhouse import Greenhouse
 from .icims import ICIMS
 from .jobvite import Jobvite
@@ -74,6 +75,7 @@ VENDORS: dict[str, Vendor] = {
         Gem(),
         Google(),
         Meta(),
+        Netflix(),
         Jobvite(),
         Pinpoint(),
         Rippling(),

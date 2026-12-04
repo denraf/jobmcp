@@ -54,6 +54,9 @@ GOOGLE_MIN_INTERVAL = float(os.environ.get("JOBMCP_GOOGLE_INTERVAL", "1.0"))
 # Seconds between requests to metacareers.com (the sitemap and every posting
 # page share it).
 META_MIN_INTERVAL = float(os.environ.get("JOBMCP_META_INTERVAL", "1.5"))
+# Seconds between requests to explore.jobs.netflix.net (the list pages and
+# every posting share it).
+NETFLIX_MIN_INTERVAL = float(os.environ.get("JOBMCP_NETFLIX_INTERVAL", "1.0"))
 SYNC_WORKERS = int(os.environ.get("JOBMCP_SYNC_WORKERS", "16"))
 # Start syncing newly discovered boards as soon as a Common Crawl refresh
 # finishes, instead of at the next hourly run.

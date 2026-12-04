@@ -570,6 +570,7 @@ All variables are optional except the database URL, the public base URL and (wit
 | `JOBMCP_YC_INTERVAL` | `2.0` | Seconds between requests to ycombinator.com, shared by the list pages and every posting page. Raise it if Y Combinator syncs log HTTP 429 |
 | `JOBMCP_GOOGLE_INTERVAL` | `1.0` | Seconds between requests to Google Careers (its sitemap and every posting page). Raise it if Google syncs log HTTP 429 |
 | `JOBMCP_META_INTERVAL` | `1.5` | Seconds between requests to metacareers.com (its sitemap and every posting page). Raise it if Meta syncs log HTTP 429 |
+| `JOBMCP_NETFLIX_INTERVAL` | `1.0` | Seconds between requests to explore.jobs.netflix.net (its list pages and every posting). Raise it if Netflix syncs log HTTP 429 |
 | `JOBMCP_SYNC_AFTER_REFRESH` | `1` | Start syncing new boards as soon as a Common Crawl refresh ends |
 | `JOBMCP_GONE_DISABLE_AFTER` | `3` | Consecutive 404s before a board is disabled |
 | `JOBMCP_CACHE_SECONDS` | `30` | How long the public jobs list is reused (server memory, and `Cache-Control` for browsers and proxies). `0` turns it off |

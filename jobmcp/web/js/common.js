@@ -88,7 +88,7 @@ export function toast(msg, bad = false) {
 export const VENDOR_LABEL = {
   greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', workable: 'Workable', smartrecruiters: 'SmartRecruiters',
   recruitee: 'Recruitee', bamboohr: 'BambooHR', personio: 'Personio', teamtailor: 'Teamtailor', breezy: 'Breezy HR',
-  workday: 'Workday', google: 'Google Careers', meta: 'Meta Careers', icims: 'iCIMS', paylocity: 'Paylocity', gem: 'Gem', jobvite: 'Jobvite', pinpoint: 'Pinpoint',
+  workday: 'Workday', google: 'Google Careers', meta: 'Meta Careers', netflix: 'Netflix', icims: 'iCIMS', paylocity: 'Paylocity', gem: 'Gem', jobvite: 'Jobvite', pinpoint: 'Pinpoint',
   rippling: 'Rippling', applytojob: 'ApplyToJob (JazzHR)', agilehr: 'AgileHR', careerplug: 'CareerPlug',
   comeet: 'Comeet', freshteam: 'Freshteam', hibob: 'HiBob', homerun: 'Homerun', join: 'JOIN',
   recruiterflow: 'Recruiterflow', softgarden: 'Softgarden', careerpuck: 'CareerPuck', crelate: 'Crelate',
