@@ -174,7 +174,7 @@ export async function chrome(active) {
   const link = (href, text, key) => h('a', { href, text, 'aria-current': active === key ? 'page' : false });
   head.replaceChildren(h('div', { class: 'wrap' },
     h('a', { class: 'wordmark', href: '/', 'aria-label': 'jobmcp home' }, 'live', h('i', { text: 'jobs' })),
-    h('nav', { class: 'nav', 'aria-label': 'Main' }, link('/jobs', 'Jobs', 'jobs'), link('/privacy', 'Privacy', 'privacy')),
+    h('nav', { class: 'nav', 'aria-label': 'Main' }, link('/jobs', 'Jobs', 'jobs'), link('/privacy', 'Privacy', 'privacy'), link('/changelog', 'Changelog', 'changelog')),
     h('div', { class: 'head-actions' }, themeToggle(), ...(user
       ? [h('a', { class: 'btn btn-sm', href: '/portal', text: 'Your portal' })]
       : [h('a', { class: 'btn btn-sm btn-quiet', href: '/login', text: 'Sign in' }),
