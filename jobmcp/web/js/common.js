@@ -181,6 +181,6 @@ export async function chrome(active) {
          h('a', { class: 'btn btn-sm', href: '/register', text: 'Create account' })]))));
   $('#site-foot').replaceChildren(h('div', { class: 'wrap' },
     h('span', { text: 'jobmcp finds the jobs. Your agent does the applying.' }),
-    h('span', { class: 'foot-links' }, h('a', { href: '/privacy', text: 'What we store' }), h('a', { href: '/jobs', text: 'Browse jobs' }))));
+    h('span', { class: 'foot-links' }, h('a', { href: '/privacy', text: 'What we store' }), h('a', { href: '/changelog', text: 'Changelog' }), h('a', { href: '/jobs', text: 'Browse jobs' }))));
   return user;
 }

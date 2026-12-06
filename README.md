@@ -155,6 +155,7 @@ Served by `jobmcp serve`, no build step (plain HTML, CSS and ES modules in `jobm
 | `/register`, `/login`, `/verify`, `/forgot`, `/reset` | self-service accounts: email and password, nothing else; email confirmation and password reset |
 | `/portal` | connect-your-agent instructions (create a token; Claude Code, Claude Desktop, Codex, Gemini CLI snippets), preferences, saved jobs, application record, account (change password, delete account); **admins also get a Job boards tab** (add boards by slug or URL, enable/disable, see the Common Crawl refresh history) |
 | `/privacy` | exactly what is and isn't stored |
+| `/changelog` | what is new, newest first (hand-written in `jobmcp/web/changelog.html`) |
 
 Security posture: strict CSP with no inline script or style (`tests/test_site.py` forbids inline styles,
 handlers, `innerHTML` and `eval` in the frontend), job text from third-party career pages is only ever

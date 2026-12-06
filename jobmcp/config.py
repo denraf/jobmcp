@@ -84,6 +84,8 @@ ALLOW_REGISTRATION = os.environ.get("JOBMCP_ALLOW_REGISTRATION", "1") not in (
 # Login/register attempts per client IP per minute (in-process; use a
 # proxy-level limiter for multi-instance).
 AUTH_RATE_PER_MIN = int(os.environ.get("JOBMCP_AUTH_RATE_PER_MIN", "10"))
+# How many jobs one user can email to other people in 24 hours.
+SHARES_PER_DAY = int(os.environ.get("JOBMCP_SHARES_PER_DAY", "5"))
 # Only honour X-Forwarded-For when running behind a proxy you control.
 TRUST_PROXY = os.environ.get("JOBMCP_TRUST_PROXY", "0") in (
     "1",

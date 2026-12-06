@@ -245,6 +245,8 @@ p { margin: 0 0 var(--s4); max-width: 62ch; }
 .detail-inner { padding: var(--s6) var(--s6); }
 .detail h2 { font-size: 1.5rem; margin-bottom: var(--s2); }
 .detail .job-meta { margin-bottom: var(--s4); }
+.share-form { max-width: 26rem; margin: 0 0 var(--s5); }
+.share-form .detail-actions { margin-bottom: 0; }
 .detail-actions { display: flex; gap: var(--s3); flex-wrap: wrap; margin: var(--s4) 0 var(--s5); }
 .desc-img { display: block; max-width: 100%; height: auto; margin: var(--s3) 0; border: 0.5px solid var(--rule); border-radius: 8px; }
 .detail-body { white-space: pre-line; font-size: 1rem; line-height: 1.6; max-width: 66ch; }

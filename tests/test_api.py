@@ -751,3 +751,54 @@ def test_public_stats_work_when_the_machine_has_only_just_booted(
         "companies": 0,
         "platforms": 0,
     }
+
+
+def test_share_job_emails_a_friend_and_stops_at_five_a_day(c):
+    from jobmcp import config, mailer
+    from .helpers import mk_board
+
+    mk_user("u@x.io")
+    h = login(c, "u@x.io")
+    sync.sync_board(mk_board(), lambda v, s: [fj("Data\nEngineer")])
+    jid = c.get("/public/jobs").json()["hits"][0]["id"]
+    body = {"your_name": "Ann", "to_name": "Bo", "to_email": " Bo@Y.io "}
+    mailer.outbox.clear()
+    assert c.get("/me/shares", headers=h).json() == {"remaining": 5}
+    r = c.post(f"/me/shares/{jid}", json=body, headers=h)
+    assert r.status_code == 202 and r.json()["remaining"] == 4
+    m = mailer.outbox[-1]
+    assert m.to == "bo@y.io" and "Ann" in m.subject and "\n" not in m.subject
+    assert f"/jobs?job={jid}" in m.body and "Hi Bo," in m.body
+    for _ in range(4):
+        assert (
+            c.post(f"/me/shares/{jid}", json=body, headers=h).status_code
+            == 202
+        )
+    n = len(mailer.outbox)
+    r = c.post(f"/me/shares/{jid}", json=body, headers=h)
+    assert r.status_code == 429 and len(mailer.outbox) == n
+    assert config.SHARES_PER_DAY == 5
+
+
+def test_share_job_validates_and_needs_a_signed_in_user(c):
+    from jobmcp import mailer
+    from .helpers import mk_board
+
+    mk_user("u@x.io")
+    h = login(c, "u@x.io")
+    sync.sync_board(mk_board(), lambda v, s: [fj("Data Engineer")])
+    jid = c.get("/public/jobs").json()["hits"][0]["id"]
+    ok = {"your_name": "Ann", "to_name": "Bo", "to_email": "bo@y.io"}
+    mailer.outbox.clear()
+    assert c.post(f"/me/shares/{jid}", json=ok).status_code == 401
+    for bad in (
+        {**ok, "your_name": "  "},
+        {**ok, "to_name": "x" * 81},
+        {**ok, "to_email": "not-an-email"},
+        {**ok, "to_email": "a@b.io, c@d.io"},
+    ):
+        r = c.post(f"/me/shares/{jid}", json=bad, headers=h)
+        assert r.status_code == 400, bad
+    assert c.post("/me/shares/9999", json=ok, headers=h).status_code == 404
+    assert not mailer.outbox
+    assert c.get("/me/shares", headers=h).json() == {"remaining": 5}

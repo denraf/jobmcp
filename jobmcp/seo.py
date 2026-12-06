@@ -389,6 +389,7 @@ def llms_txt() -> str:
 - [Home]({b}/): what {SITE_NAME} does and doesn't do, how it works, and common questions.
 - [Browse jobs]({b}/jobs): search open roles by title, keyword, location, remote, seniority, salary and hiring platform. No account needed.
 - [What we store]({b}/privacy): exactly what data {SITE_NAME} holds about a user.
+- [Changelog]({b}/changelog): what is new, newest first.
 - [Sitemap]({b}/sitemap.xml): every open job has its own page at {b}/jobs/<id>-<slug>.
 
 ## Connecting an agent
@@ -472,6 +473,7 @@ def _pages() -> str:
         ("/", "weekly", "1.0"),
         ("/jobs", "hourly", "0.9"),
         ("/privacy", "yearly", "0.3"),
+        ("/changelog", "weekly", "0.3"),
     ]
     items = "".join(
         f"<url><loc>{html.escape(base() + p)}</loc><lastmod>{today}</lastmod>"

@@ -35,6 +35,7 @@ from .services import (
     prefs,
     saved,
     search,
+    shares,
 )
 from .services import sync as sync_svc
 
@@ -622,6 +623,28 @@ def save_job(job_id: int, u: Me, s: Sess):
 @app.delete("/me/saved/{job_id}", status_code=204)
 def unsave_job(job_id: int, u: Me, s: Sess):
     saved.unsave(s, u.id, job_id)
+
+
+class ShareJob(BaseModel):
+    your_name: str
+    to_name: str
+    to_email: str
+
+
+@app.post("/me/shares/{job_id}", status_code=202)
+def share_job(job_id: int, body: ShareJob, u: Me, s: Sess):
+    """Email one job to someone. At most JOBMCP_SHARES_PER_DAY per user."""
+    mail, left = shares.share(
+        s, u, job_id, body.your_name, body.to_name, body.to_email
+    )
+    _deliver(s, [mail])
+    log.info("job shared", extra={"user_id": u.id, "job_id": job_id})
+    return {"status": "sent", "remaining": left}
+
+
+@app.get("/me/shares")
+def share_allowance(u: Me, s: Sess):
+    return {"remaining": shares.remaining(s, u.id)}
 
 
 # ── public (no login): the jobs page and the home page ─────────────────

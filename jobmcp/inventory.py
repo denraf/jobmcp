@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import OperationalError
 
 from . import config, db, http
 from .orm import Board, CrawlProgress, InventoryRun, utcnow
@@ -81,6 +83,44 @@ def fetch_page(crawl: str, url: str, match: str, page: int) -> list[str]:
         except (ValueError, KeyError):
             continue  # CDX sometimes emits a truncated final line
     return urls
+
+
+LOCK_TRIES = 4
+LOCK_WAIT = 5.0  # seconds, times the attempt number
+# MySQL: lock wait timeout exceeded, deadlock found
+LOCK_ERRORS = (1205, 1213)
+
+
+def _store_page(vendor, url, crawl, page, total, boards, log) -> bool:
+    """Record one page's boards. A board row can be locked for minutes by a
+    sync that is storing its jobs, so a lock timeout is retried, and if it
+    still fails the page is left unrecorded (a later run does it again) and
+    the run goes on."""
+    for attempt in range(1, LOCK_TRIES + 1):
+        try:
+            with db.session() as s:
+                boards_svc.upsert_discovered(s, vendor, boards)
+                s.add(
+                    CrawlProgress(
+                        crawl=crawl,
+                        vendor=vendor,
+                        query=url,
+                        page=page,
+                        num_pages=total,
+                    )
+                )
+            return True
+        except OperationalError as e:
+            code = e.orig.args[0] if e.orig and e.orig.args else None
+            if code not in LOCK_ERRORS:
+                raise
+            log(
+                f"  ! page {page}: database busy ({attempt}/{LOCK_TRIES}): "
+                f"{e.orig}"
+            )
+            if attempt < LOCK_TRIES:
+                time.sleep(LOCK_WAIT * attempt)
+    return False
 
 
 def build(
@@ -178,17 +218,12 @@ def build(
                             stats["failed"] += 1
                             progress and progress(stats)
                             continue
-                        with db.session() as s:
-                            boards_svc.upsert_discovered(s, name, boards)
-                            s.add(
-                                CrawlProgress(
-                                    crawl=crawl,
-                                    vendor=name,
-                                    query=url,
-                                    page=p,
-                                    num_pages=total,
-                                )
-                            )
+                        if not _store_page(
+                            name, url, crawl, p, total, boards, log
+                        ):
+                            stats["failed"] += 1
+                            progress and progress(stats)
+                            continue
                         stats["fetched"] += 1
                         progress and progress(stats)
                 if down():

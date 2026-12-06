@@ -86,3 +86,28 @@ def already_registered(to: str) -> Mail:
         ),
         "already_registered",
     )
+
+
+def shared_job(
+    to: str,
+    to_name: str,
+    from_name: str,
+    title: str,
+    company: str,
+    job_id: int,
+) -> Mail:
+    link = f"{config.PUBLIC_BASE_URL}/jobs?job={job_id}"
+    at = f" at {company}" if company else ""
+    return Mail(
+        to,
+        f"{from_name} thought you'd like this job: {title}{at}",
+        (
+            f"Hi {to_name},\n\n"
+            f"{from_name} found a job on jobmcp and thought of you:\n\n"
+            f"{title}{at}\n{link}\n\n"
+            "You don't need an account to read it. jobmcp doesn't keep your "
+            "email address, and you won't hear from us again unless "
+            f"{from_name} shares another job.\n" + SIGNOFF
+        ),
+        "shared_job",
+    )

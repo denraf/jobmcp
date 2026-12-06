@@ -581,3 +581,53 @@ def test_sync_all_carries_on_when_a_whole_batch_fails(monkeypatch):
     out = sync.run_all_task({}, ctx, workers=1)
     assert out["failed"] == 2 and out["ok"] == 0
     assert ctx.state["done"] == 2 and calls
+
+
+def test_inventory_retries_a_locked_board_row_and_never_aborts_the_run(
+    fresh_db, monkeypatch
+):
+    """A sync holding a board's row made Common Crawl's UPDATE time out (1205)
+    and the whole run died. A busy page is retried, and one that stays busy is
+    skipped (it is not recorded, so a later run redoes it)."""
+    from sqlalchemy import select
+    from sqlalchemy.exc import OperationalError
+
+    from jobmcp import inventory
+    from jobmcp.orm import Board, CrawlProgress
+    from jobmcp.services import boards as boards_svc
+    from jobmcp.vendors import VENDORS
+
+    monkeypatch.setattr(inventory, "LOCK_WAIT", 0)
+    real, calls = boards_svc.upsert_discovered, {"n": 0}
+    lock = OperationalError("UPDATE boards", {}, Exception(1205, "timeout"))
+
+    def flaky(s, vendor, counts):
+        calls["n"] += 1
+        if "stuck" in counts:
+            raise lock
+        if calls["n"] == 1:
+            raise lock  # busy once, fine on the retry
+        return real(s, vendor, counts)
+
+    monkeypatch.setattr(boards_svc, "upsert_discovered", flaky)
+    urls = {
+        0: ["https://boards.greenhouse.io/acme"],
+        1: ["https://boards.greenhouse.io/stuck"],
+        2: ["https://boards.greenhouse.io/beta"],
+    }
+    first = VENDORS["greenhouse"].cdx_queries[0][0]
+    messages = []
+    stats = inventory.build(
+        ["CC-X"],
+        ["greenhouse"],
+        1,
+        messages.append,
+        fetch=lambda crawl, url, match, page: urls[page],
+        # greenhouse has several queries: give pages to the first only
+        pages_of=lambda c, u, m: 3 if u == first else 0,
+    )
+    assert (stats["fetched"], stats["failed"]) == (2, 1)
+    assert any("database busy" in m for m in messages)
+    with db.session() as s:
+        assert set(s.scalars(select(Board.board))) == {"acme", "beta"}
+        assert sorted(s.scalars(select(CrawlProgress.page))) == [0, 2]

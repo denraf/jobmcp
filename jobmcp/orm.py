@@ -393,6 +393,21 @@ class Application(Base):
     )
 
 
+class JobShare(Base):
+    """One email a user sent about a job. It is only a counter for the daily
+    limit: neither the recipient nor the job is kept."""
+
+    __tablename__ = "job_shares"
+    id: Mapped[int] = mapped_column(PK, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    __table_args__ = (
+        Index("ix_job_shares_user_created", "user_id", "created_at"),
+    )
+
+
 class SavedJob(Base):
     """A bookmark. Deliberately holds nothing but the job id: no notes, no
     personal data."""

@@ -200,7 +200,7 @@ def test_private_pages_are_noindex_public_pages_have_canonical(c):
         r = c.get(p)
         assert "noindex" in r.headers["x-robots-tag"]
         assert 'content="noindex' in r.text
-    for p in ("/", "/jobs", "/privacy"):
+    for p in ("/", "/jobs", "/privacy", "/changelog"):
         r = c.get(p)
         assert "__BASE__" not in r.text
         assert '<link rel="canonical" href="http' in r.text

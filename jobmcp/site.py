@@ -36,6 +36,7 @@ PAGES = {
     "/register": "register.html",
     "/portal": "portal.html",
     "/privacy": "privacy.html",
+    "/changelog": "changelog.html",
     "/verify": "verify.html",
     "/forgot": "forgot.html",
     "/reset": "reset.html",
@@ -268,7 +269,7 @@ class PublicGZip(GZipMiddleware):
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
         if scope["type"] == "http" and (
-            path in ("/", "/jobs", "/privacy", "/portal")
+            path in ("/", "/jobs", "/privacy", "/changelog", "/portal")
             or path.startswith(self.PREFIXES)
             or path.endswith((".xml", ".txt"))
         ):

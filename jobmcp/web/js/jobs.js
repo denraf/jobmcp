@@ -90,6 +90,49 @@ function saveButton(id) {
   return b;
 }
 
+// ── share by email (signed-in users; the server allows a few a day) ──
+function shareForm(id, onDone) {
+  const field = (name, label, attrs = {}) => {
+    const input = h('input', { id: 'share-' + name, name, required: true, maxlength: name === 'to_email' ? 255 : 80, ...attrs });
+    return [h('div', { class: 'field' }, h('label', { for: 'share-' + name, text: label }), input), input];
+  };
+  const [f1, you] = field('your_name', 'Your name', { autocomplete: 'name' });
+  const [f2, to] = field('to_name', 'Their name');
+  const [f3, email] = field('to_email', 'Their email', { type: 'email', autocomplete: 'off' });
+  const note = h('p', { class: 'muted ui share-note', text: 'We send them this job’s link. Their address isn’t kept.' });
+  const send = h('button', { class: 'btn btn-stamp btn-sm', type: 'submit', text: 'Send' });
+  const f = h('form', { class: 'share-form', novalidate: true }, f1, f2, f3, note,
+    h('div', { class: 'detail-actions' }, send,
+      h('button', { class: 'btn btn-quiet btn-sm', type: 'button', text: 'Cancel', onclick: () => f.remove() })));
+  api('/me/shares').then((r) => {
+    if (r.remaining === 0) { note.textContent = 'You’ve used today’s shares. Try again tomorrow.'; send.disabled = true; }
+    else note.textContent += ` ${r.remaining} left today.`;
+  }).catch(() => {});
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    try {
+      const r = await api(`/me/shares/${id}`, { method: 'POST', body: { your_name: you.value, to_name: to.value, to_email: email.value } });
+      toast(`Sent to ${email.value.trim()}. ${r.remaining} share${r.remaining === 1 ? '' : 's'} left today.`);
+      onDone();
+    } catch (ex) { toast(ex.message, true); send.disabled = false; }
+  });
+  return f;
+}
+
+function shareButton(id) {
+  const b = h('button', { class: 'btn btn-sm', type: 'button', text: 'Share' });
+  b.addEventListener('click', () => {
+    if (!session.get()) { location.href = '/login?next=' + encodeURIComponent('/jobs?job=' + id); return; }
+    const open = detail.querySelector('.share-form');
+    if (open) { open.remove(); return; }
+    const f = shareForm(id, () => f.remove());
+    detail.querySelector('.detail-actions').after(f);
+    f.querySelector('input').focus();
+  });
+  return b;
+}
+
 function row(j) {
   const open = () => openDetail(j.id);
   const li = h('li', { class: 'job', 'data-id': j.id, 'aria-current': j.id === state.openId ? 'true' : false, onclick: open },
@@ -160,6 +203,7 @@ async function openDetail(id) {
       h('div', { class: 'detail-actions' },
         url ? h('a', { class: 'btn btn-stamp', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Open the company’s page' }) : null,
         saveButton(j.id),
+        shareButton(j.id),
         copyButton(() => applyInstructions(j.id), 'Copy agent instructions'),
         h('button', { class: 'btn btn-quiet btn-sm detail-x', type: 'button', text: 'Close', onclick: closeDetail })),
       h('div', { class: 'detail-body' }, ...(j.description ? renderDescription(j.description, h) : ['The company hasn’t shared a description here. Open the company’s page for details.'])),
