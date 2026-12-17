@@ -64,6 +64,7 @@ def posting_detail(url: str) -> dict:
 
 class Garena(Vendor):
     name = "garena"
+    heavy = True
     label = "Garena"
     example = "garena"
     hint = "There is one board for all of Garena's postings: use garena."

@@ -81,6 +81,7 @@ def posting_detail(url: str) -> dict:
 
 class Rheinmetall(Vendor):
     name = "rheinmetall"
+    heavy = True
     label = "Rheinmetall"
     example = "rheinmetall"
     hint = (

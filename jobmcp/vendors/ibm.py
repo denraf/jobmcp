@@ -64,6 +64,7 @@ def to_job(vendor: str, board: str, src: dict) -> Job | None:
 
 class IBM(Vendor):
     name = "ibm"
+    heavy = True
     label = "IBM Careers"
     example = "ibm"
     hint = "There is one board for all of IBM's postings: use ibm."

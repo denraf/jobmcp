@@ -540,7 +540,7 @@ async function adminBoards() {
       const r = await api('/admin/boards/probe?' + query());
       const link = safeUrl(r.public_url);
       result.replaceChildren(r.exists
-        ? h('div', {}, h('p', { class: 'form-ok', text: `Found ${r.company || r.board}: ${r.job_count.toLocaleString()} open ${r.job_count === 1 ? 'job' : 'jobs'}.` }),
+        ? h('div', {}, h('p', { class: 'form-ok', text: r.job_count == null ? `Found ${r.company || r.board}. Its jobs are counted by the first sync.` : `Found ${r.company || r.board}: ${r.job_count.toLocaleString()} open ${r.job_count === 1 ? 'job' : 'jobs'}.` }),
             r.sample.length ? h('p', { class: 'hint', text: 'For example: ' + r.sample.join('; ') }) : null,
             r.already ? h('p', { class: 'hint', text: `Already in the list (${BOARD_STATUS[r.already.status]?.[0] || r.already.status}, ${r.already.source === 'manual' ? 'added by hand' : 'found by Common Crawl'}). Adding it will enable it.` }) : null,
             link ? h('a', { href: link, target: '_blank', rel: 'noopener noreferrer', text: 'Open its careers page' }) : null)

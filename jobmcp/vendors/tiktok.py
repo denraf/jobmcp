@@ -52,6 +52,7 @@ def _place(city) -> str:
 
 class TikTok(Vendor):
     name = "tiktok"
+    heavy = True
     label = "TikTok"
     example = "tiktok"
     hint = "There is one board for all of TikTok's postings: use tiktok."

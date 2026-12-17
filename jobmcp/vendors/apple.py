@@ -87,6 +87,7 @@ def to_job(vendor: str, board: str, p: dict) -> Job | None:
 
 class Apple(Vendor):
     name = "apple"
+    heavy = True
     label = "Apple Jobs"
     example = "apple"
     hint = "There is one board for all of Apple's postings: use apple."

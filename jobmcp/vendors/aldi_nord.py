@@ -104,6 +104,7 @@ def posting_detail(url: str) -> dict:
 
 class AldiNord(Vendor):
     name = "aldi-nord"
+    heavy = True
     label = "ALDI Nord"
     example = "aldi-nord"
     hint = (

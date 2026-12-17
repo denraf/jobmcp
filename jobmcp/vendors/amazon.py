@@ -78,6 +78,7 @@ def _job(vendor: str, board: str, p: dict) -> Job | None:
 
 class Amazon(Vendor):
     name = "amazon"
+    heavy = True
     label = "Amazon Jobs"
     example = "amazon"
     hint = "There is one board for all of Amazon's postings: use amazon."

@@ -55,6 +55,7 @@ def posting_detail(url: str) -> dict:
 
 class Tkms(Vendor):
     name = "tkms"
+    heavy = True
     label = "TKMS"
     example = "tkms"
     hint = "There is one board for all of TKMS's postings: use tkms."

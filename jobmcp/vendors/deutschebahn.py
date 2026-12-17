@@ -89,6 +89,7 @@ def posting_detail(url: str) -> dict:
 
 class DeutscheBahn(Vendor):
     name = "deutschebahn"
+    heavy = True
     label = "Deutsche Bahn"
     example = "deutschebahn"
     hint = (

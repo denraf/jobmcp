@@ -96,6 +96,10 @@ class Vendor:
     # postings already stored for the board (url -> Job) so it only has to
     # fetch the pages it has not seen.
     uses_previous: bool = False
+    # True for a vendor whose full fetch takes more than a minute or two
+    # (one fixed board of thousands of postings). Adding its board does not
+    # fetch it within the web request: the worker does the first sync.
+    heavy: bool = False
 
     def board_from_url(self, url: str) -> str | None:
         raise NotImplementedError

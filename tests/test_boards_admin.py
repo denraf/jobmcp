@@ -1010,3 +1010,20 @@ def test_sync_all_is_admin_only_and_one_at_a_time(
         ):
             break
         time.sleep(0.1)
+
+
+def test_heavy_vendor_is_not_fetched_within_the_request(monkeypatch):
+    """A board of thousands of postings takes minutes to fetch, longer than a
+    web request (or its proxy) lasts: the check says it exists and leaves the
+    fetching to the worker."""
+    from jobmcp import vendors
+    from jobmcp.services import boards, sync
+
+    def boom(*a, **kw):
+        raise AssertionError("fetched within the request")
+
+    monkeypatch.setattr(sync, "default_fetcher", boom)
+    assert vendors.VENDORS["amazon"].heavy
+    r = boards.probe("amazon", "amazon")
+    assert r["exists"] and r["job_count"] is None and r["jobs"] is None
+    assert not vendors.VENDORS["greenhouse"].heavy

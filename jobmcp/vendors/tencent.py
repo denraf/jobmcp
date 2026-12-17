@@ -29,6 +29,7 @@ GATE = http.Gate(
 
 class Tencent(Vendor):
     name = "tencent"
+    heavy = True
     label = "Tencent"
     example = "tencent"
     hint = "There is one board for all of Tencent's postings: use tencent."

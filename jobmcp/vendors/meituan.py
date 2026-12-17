@@ -43,6 +43,7 @@ def _text(p: dict) -> str:
 
 class Meituan(Vendor):
     name = "meituan"
+    heavy = True
     label = "Meituan"
     example = "meituan"
     hint = "There is one board for all of Meituan's postings: use meituan."

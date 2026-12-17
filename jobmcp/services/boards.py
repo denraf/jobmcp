@@ -120,6 +120,11 @@ def probe(vendor: str, board: str, fetcher=None) -> dict:
         "public_url": v.public_url(board),
         "jobs": [],
     }
+    if v.heavy and fetcher is None:
+        # fetching it all takes minutes, longer than a web request may last:
+        # the key is fixed and validated, the worker's first sync checks it
+        out.update(exists=True, jobs=None, job_count=None, company=v.label)
+        return out
     try:
         jobs = (fetcher or sync.default_fetcher)(vendor, board)
     except BoardGone:

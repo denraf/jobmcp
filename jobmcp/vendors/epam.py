@@ -124,6 +124,7 @@ def _xml(r) -> str:
 
 class Epam(Vendor):
     name = "epam"
+    heavy = True
     label = "EPAM Careers"
     example = "epam"
     hint = "There is one board for all of EPAM's postings: use epam."
