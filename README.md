@@ -393,7 +393,8 @@ Teamtailor, Breezy, Workday, iCIMS, Paylocity and Gem, plus Jobvite, Pinpoint, R
 Homerun, CareerPlug, Softgarden, AgileHR, Freshteam, Recruiterflow, Comeet, JOIN, HiBob, CareerPuck, Fountain,
 Getro, Crelate, Manatal, Zoho Recruit, ApplicantPro, iSolved Hire, PrismHR Hire, UltiPro, UKG Pro Recruiting,
 Y Combinator, Google Careers, Meta Careers, Netflix, Occupop, TalentLyft, Trakstar Hire, Dover, Jibe, Recruit CRM, Oracle Recruiting Cloud, Eightfold,
-Loxo, Simplicant, PageUp and PeopleAdmin — one module each in `jobmcp/vendors/`. To add
+Loxo, Simplicant, PageUp, PeopleAdmin and ~50 more (AppOne, ApplicantStack, Avature, ClearCompany, Deel, Emply, Factorial,
+HireHive, Keka, Kula, NEOGOV, Polymer, Taleo, Traffit, Varbi and others; `jobmcp/vendors/__init__.py` has the full list) — one module each in `jobmcp/vendors/`. To add
 one: subclass `Vendor` (or `SubdomainVendor`), implement `board_from_url` and `fetch`, register it in
 `vendors/__init__.py` and add its label to `VENDOR_LABEL` in `jobmcp/web/js/common.js`.
 

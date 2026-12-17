@@ -55,6 +55,72 @@ from .smartrecruiters import SmartRecruiters
 from .teamtailor import Teamtailor
 from .workable import Workable
 from .workday import Workday
+from .appone import AppOne
+from .applicantstack import ApplicantStack
+from .avature import Avature
+from .beesite import BeeSite
+from .clearcompany import ClearCompany
+from .collage import Collage
+from .flatchr import Flatchr
+from .emply import Emply
+from .dvinci import DVinci
+from .deel import Deel
+from .easycruit import EasyCruit
+from .factorial import Factorial
+from .applitrack import AppliTrack
+from .higherme import HigherMe
+from .hirehive import HireHive
+from .hireclick import HireClick
+from .hiringthing import HiringThing
+from .hiringroom import HiringRoom
+from .inhire import InHire
+from .inrecruiting import InRecruiting
+from .uhigher import Uhigher
+from .polymer import Polymer
+from .prevueaps import PrevueAPS
+from .prospective import Prospective
+from .reachmee import ReachMee
+from .recman import Recman
+from .redrover import RedRover
+from .schoolspring import SchoolSpring
+from .traffit import Traffit
+from .talentsoft import Talentsoft
+from .taleo import Taleo
+from .taleotbe import TaleoBE
+from .talentech import Talentech
+from .taleez import Taleez
+from .umantis import Umantis
+from .varbi import Varbi
+from .velorahr import VeloraHR
+from .werecruit import WeRecruit
+from .cvwarehouse import CVWarehouse
+from .hrlab import HRlab
+from .hrmanager import HRManager
+from .jobylon import Jobylon
+from .keka import Keka
+from .kula import Kula
+from .lucca import Lucca
+from .neogov import Neogov
+from .odoo import Odoo
+from .onlyfy import Onlyfy
+from .amazon import Amazon
+from .apple import Apple
+from .atlassian import Atlassian
+from .goldmansachs import GoldmanSachs
+from .ibm import IBM
+from .epam import Epam
+from .dassault import Dassault
+from .meituan import Meituan
+from .tencent import Tencent
+from .tiktok import TikTok
+from .garena import Garena
+from .bolt import Bolt
+from .aldi_nord import AldiNord
+from .bwi import Bwi
+from .deutschebahn import DeutscheBahn
+from .heckler_koch import HecklerKoch
+from .rheinmetall import Rheinmetall
+from .tkms import Tkms
 
 VENDORS: dict[str, Vendor] = {
     v.name: v
@@ -113,6 +179,72 @@ VENDORS: dict[str, Vendor] = {
         Dover(),
         JibeApply(),
         RecruitCRM(),
+        AppOne(),
+        ApplicantStack(),
+        Avature(),
+        BeeSite(),
+        ClearCompany(),
+        Collage(),
+        Flatchr(),
+        Emply(),
+        DVinci(),
+        Deel(),
+        EasyCruit(),
+        Factorial(),
+        AppliTrack(),
+        HigherMe(),
+        HireHive(),
+        HireClick(),
+        HiringThing(),
+        HiringRoom(),
+        InHire(),
+        InRecruiting(),
+        Uhigher(),
+        Polymer(),
+        PrevueAPS(),
+        Prospective(),
+        ReachMee(),
+        Recman(),
+        RedRover(),
+        SchoolSpring(),
+        Traffit(),
+        Talentsoft(),
+        Taleo(),
+        TaleoBE(),
+        Talentech(),
+        Taleez(),
+        Umantis(),
+        Varbi(),
+        VeloraHR(),
+        WeRecruit(),
+        CVWarehouse(),
+        HRlab(),
+        HRManager(),
+        Jobylon(),
+        Keka(),
+        Kula(),
+        Lucca(),
+        Neogov(),
+        Odoo(),
+        Onlyfy(),
+        Amazon(),
+        Apple(),
+        Atlassian(),
+        GoldmanSachs(),
+        IBM(),
+        Epam(),
+        Dassault(),
+        Meituan(),
+        Tencent(),
+        TikTok(),
+        Garena(),
+        Bolt(),
+        AldiNord(),
+        Bwi(),
+        DeutscheBahn(),
+        HecklerKoch(),
+        Rheinmetall(),
+        Tkms(),
     )
 }
 

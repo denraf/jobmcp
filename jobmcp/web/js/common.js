@@ -97,6 +97,22 @@ export const VENDOR_LABEL = {
   eightfold: 'Eightfold', loxo: 'Loxo', simplicant: 'Simplicant', pageup: 'PageUp', peopleadmin: 'PeopleAdmin',
   ultipro: 'UltiPro', ukg: 'UKG Pro Recruiting', ycombinator: 'Y Combinator', occupop: 'Occupop',
   talentlyft: 'TalentLyft', dover: 'Dover', jibeapply: 'Jibe', recruitcrm: 'Recruit CRM',
+  appone: 'AppOne', applicantstack: 'ApplicantStack', avature: 'Avature', beesite: 'BeeSite',
+  clearcompany: 'ClearCompany', collage: 'Collage HR', flatchr: 'Flatchr', emply: 'Emply', dvinci: 'd.vinci',
+  deel: 'Deel', easycruit: 'EasyCruit', factorial: 'Factorial', applitrack: 'Frontline AppliTrack',
+  higherme: 'HigherMe', hirehive: 'HireHive', hireclick: 'HireClick', hiringthing: 'HiringThing',
+  hiringroom: 'HiringRoom', inhire: 'InHire', inrecruiting: 'InRecruiting', uhigher: 'Higher CandidatePortal',
+  polymer: 'Polymer', prevueaps: 'PrevueAPS', prospective: 'Prospective', reachmee: 'ReachMee',
+  recman: 'Recman', redrover: 'Red Rover K12', schoolspring: 'SchoolSpring', traffit: 'Traffit',
+  talentsoft: 'Talentsoft', taleo: 'Taleo Enterprise', taleotbe: 'Taleo Business Edition',
+  talentech: 'Talentech', taleez: 'Taleez', umantis: 'Umantis', varbi: 'Varbi', velorahr: 'Velora HR',
+  werecruit: 'We Recruit', cvwarehouse: 'CVWarehouse', hrlab: 'HRlab', hrmanager: 'HR Manager',
+  jobylon: 'Jobylon', keka: 'Keka', kula: 'Kula', lucca: 'Lucca', neogov: 'NEOGOV', odoo: 'Odoo',
+  onlyfy: 'onlyfy',
+  amazon: 'Amazon Jobs', apple: 'Apple Jobs', atlassian: 'Atlassian', goldmansachs: 'Goldman Sachs',
+  ibm: 'IBM Careers', epam: 'EPAM Careers', dassault: 'Dassault Systèmes', meituan: 'Meituan',
+  tencent: 'Tencent', tiktok: 'TikTok', garena: 'Garena', bolt: 'Bolt',
+  'aldi-nord': 'ALDI Nord', bwi: 'BWI', deutschebahn: 'Deutsche Bahn', 'heckler-koch': 'Heckler & Koch', rheinmetall: 'Rheinmetall', tkms: 'TKMS',
 };
 
 export function ago(iso) {
