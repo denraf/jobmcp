@@ -131,16 +131,18 @@ def get(task_id: int) -> dict | None:
 
 def latest(kind: str) -> dict | None:
     """The running one if there is one, otherwise the most recent."""
+    # Two indexed lookups, not one ORDER BY on an expression: that sorts every
+    # row of the kind at full width (an import's payload holds its whole list)
+    # and runs MySQL out of sort memory.
     with db.session() as s:
-        t = s.scalar(
-            select(Task)
-            .where(Task.kind == kind)
-            .order_by(
-                (Task.state.in_(("queued", "running"))).desc(), Task.id.desc()
-            )
-            .limit(1)
-        )
-        return as_dict(t) if t else None
+        for states in (("queued", "running"), None):
+            q = select(Task).where(Task.kind == kind)
+            if states:
+                q = q.where(Task.state.in_(states))
+            t = s.scalar(q.order_by(Task.id.desc()).limit(1))
+            if t:
+                return as_dict(t)
+        return None
 
 
 def set_progress(task_id: int, progress: dict) -> None:
